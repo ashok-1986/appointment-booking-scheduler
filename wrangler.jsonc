@@ -27,8 +27,10 @@
 	// Non-secret settings. Secrets are set by hand in the Cloudflare dashboard:
 	// Settings > Variables and Secrets (never in this file).
 	"vars": {
-		"NEXT_PUBLIC_APP_URL": "https://book.meetprerna.com",
-		"BETTER_AUTH_URL": "https://book.meetprerna.com",
+		// PREVIEW values. At cutover change BOTH to "https://book.meetprerna.com"
+		// (sign-in only works on the host set here).
+		"NEXT_PUBLIC_APP_URL": "https://meetprerna-booking.verma-86ashok.workers.dev",
+		"BETTER_AUTH_URL": "https://meetprerna-booking.verma-86ashok.workers.dev",
 		"EMAIL_FROM": "MeetPrerna <onboarding@resend.dev>",
 		"GOOGLE_CALENDAR_ID": "primary"
 	},
