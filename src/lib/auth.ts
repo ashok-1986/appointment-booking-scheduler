@@ -2,6 +2,7 @@ import "dotenv/config";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "./db";
+import { isEmailAllowed } from "./allowed-users";
 import { user, session, account, verification } from "./auth-schema";
 
 const envAuthUrl =
@@ -37,6 +38,16 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: false,
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        // Sign-up is limited to the allowlist (ALLOWED_USER_EMAILS).
+        before: async (newUser) => {
+          if (!isEmailAllowed(newUser.email)) return false;
+        },
+      },
+    },
   },
   baseURL: {
     allowedHosts: [

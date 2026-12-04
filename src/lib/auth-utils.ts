@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { isEmailAllowed } from "@/lib/allowed-users";
 
 export async function getSessionUser(reqHeaders?: Headers) {
   try {
@@ -8,7 +9,10 @@ export async function getSessionUser(reqHeaders?: Headers) {
     const session = await auth.api.getSession({
       headers: h,
     });
-    return session?.user ?? null;
+    const sessionUser = session?.user ?? null;
+    // Open sign-up must never mean open data: only allowlisted emails get in.
+    if (sessionUser && !isEmailAllowed(sessionUser.email)) return null;
+    return sessionUser;
   } catch (err) {
     console.error("getSessionUser error:", err);
     return null;
