@@ -30,21 +30,17 @@
 	// Non-secret settings. Secrets are set by hand in the Cloudflare dashboard:
 	// Settings > Variables and Secrets (never in this file).
 	"vars": {
-		// PREVIEW values. At cutover change BOTH to "https://book.meetprerna.com"
-		// (sign-in only works on the host set here).
-		"NEXT_PUBLIC_APP_URL": "https://appointment-booking-scheduler.verma-86ashok.workers.dev",
-		"BETTER_AUTH_URL": "https://appointment-booking-scheduler.verma-86ashok.workers.dev",
+		// Live address. Sign-in only works on the host set here.
+		"NEXT_PUBLIC_APP_URL": "https://book.meetprerna.com",
+		"BETTER_AUTH_URL": "https://book.meetprerna.com",
 		"EMAIL_FROM": "MeetPrerna <onboarding@resend.dev>",
 		"GOOGLE_CALENDAR_ID": "alzacristy.ink@gmail.com",
 		// Only these emails can sign up or see data (comma separated).
 		"ALLOWED_USER_EMAILS": "prerna@meetprerna.com"
 	},
-	// Crons are OFF until cutover so reminders are not sent from an unapproved preview.
-	// At cutover, set to:
-	//   "crons": ["0 */2 * * *", "0 */6 * * *", "30 4 * * *"]
-	// (must match CRON_ROUTES in cloudflare-worker.ts)
+	// Reminder jobs (must match CRON_ROUTES in cloudflare-worker.ts)
 	"triggers": {
-		"crons": []
+		"crons": ["0 */2 * * *", "0 */6 * * *", "30 4 * * *"]
 	},
 	"observability": {
 		"enabled": true
