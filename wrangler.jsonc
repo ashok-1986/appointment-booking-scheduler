@@ -5,6 +5,9 @@
 	"name": "appointment-booking-scheduler",
 	"compatibility_date": "2026-12-01",
 	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	// Keep the workers.dev address for testing; no extra per-version preview URLs
+	"workers_dev": true,
+	"preview_urls": false,
 	"assets": {
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"
@@ -32,7 +35,7 @@
 		"NEXT_PUBLIC_APP_URL": "https://appointment-booking-scheduler.verma-86ashok.workers.dev",
 		"BETTER_AUTH_URL": "https://appointment-booking-scheduler.verma-86ashok.workers.dev",
 		"EMAIL_FROM": "MeetPrerna <onboarding@resend.dev>",
-		"GOOGLE_CALENDAR_ID": "primary",
+		"GOOGLE_CALENDAR_ID": "alzacristy.ink@gmail.com",
 		// Only these emails can sign up or see data (comma separated).
 		"ALLOWED_USER_EMAILS": "prerna@meetprerna.com"
 	},
