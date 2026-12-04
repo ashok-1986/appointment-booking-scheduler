@@ -1,12 +1,40 @@
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
+import { tryGetCloudflareContext } from "@/lib/cf";
 
 export interface UploadResult {
   url: string;
-  provider: "local" | "s3";
+  provider: "local" | "s3" | "r2";
 }
 
-export function getStorageProvider(): "local" | "s3" {
+/** Minimal shape of the R2 bucket binding we use (avoids needing workers-types in tests). */
+export interface R2BucketLike {
+  put(
+    key: string,
+    value: ArrayBuffer | ArrayBufferView,
+    options?: { httpMetadata?: { contentType?: string; cacheControl?: string } }
+  ): Promise<unknown>;
+  get(key: string): Promise<{
+    body: ReadableStream;
+    httpEtag: string;
+    size: number;
+    httpMetadata?: { contentType?: string };
+  } | null>;
+}
+
+/** Folder inside the bucket. Served back through the app route /uploads/<filename>. */
+export const R2_PREFIX = "booking-uploads/";
+
+export function getR2Bucket(): R2BucketLike | null {
+  const cf = tryGetCloudflareContext();
+  const bucket = (cf?.env as { UPLOADS?: R2BucketLike } | undefined)?.UPLOADS;
+  return bucket ?? null;
+}
+
+export function getStorageProvider(): "local" | "s3" | "r2" {
+  if (getR2Bucket()) {
+    return "r2";
+  }
   if (
     process.env.S3_BUCKET &&
     process.env.S3_ACCESS_KEY_ID &&
@@ -23,6 +51,18 @@ export async function uploadToStorage(params: {
   mimeType: string;
 }): Promise<UploadResult> {
   const provider = getStorageProvider();
+
+  if (provider === "r2") {
+    const bucket = getR2Bucket()!;
+    await bucket.put(`${R2_PREFIX}${params.filename}`, params.buffer, {
+      httpMetadata: {
+        contentType: params.mimeType,
+        cacheControl: "public, max-age=31536000, immutable",
+      },
+    });
+    // Same URL shape as the old local files; the /uploads/[...key] route serves it.
+    return { url: `/uploads/${params.filename}`, provider: "r2" };
+  }
 
   if (provider === "s3") {
     const bucket = process.env.S3_BUCKET!;

@@ -4,7 +4,8 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   cacheComponents:false,
   images: {
-    unoptimized: process.env.NODE_ENV === 'development',
+    // Cloudflare free plan: serve images as-is (no image optimisation binding)
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: 'https',

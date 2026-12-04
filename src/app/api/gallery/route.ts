@@ -12,12 +12,16 @@ import {
   type MediaCategory,
 } from "@/lib/gallery";
 import { jsonError } from "@/lib/route-utils";
-import { writeFile, mkdir } from "fs/promises";
-import path from "path";
 import { randomUUID } from "crypto";
+import { uploadToStorage } from "@/lib/services/storage";
 
 const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+const EXT_BY_MIME: Record<string, string> = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+};
 
 export async function GET(req: NextRequest) {
   try {
@@ -111,9 +115,6 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const uploadDir = path.join(process.cwd(), "public", "uploads");
-      await mkdir(uploadDir, { recursive: true });
-
       const uploadedInputs = [];
 
       for (const file of files) {
@@ -135,18 +136,21 @@ export async function POST(req: NextRequest) {
 
         const bytes = await file.arrayBuffer();
         const buffer = Buffer.from(bytes);
-        const origName = file.name || "tattoo-photo.png";
-        const ext = path.extname(origName) || ".png";
+        // Extension comes from the validated MIME type, never from the client file name
+        const ext = EXT_BY_MIME[file.type] ?? ".png";
         const filename = `gallery-${Date.now()}-${randomUUID().slice(0, 8)}${ext}`;
-        const filePath = path.join(uploadDir, filename);
 
-        await writeFile(filePath, buffer);
+        const stored = await uploadToStorage({
+          buffer,
+          filename,
+          mimeType: file.type,
+        });
 
         uploadedInputs.push({
           clientId,
           bookingId: bookingId || null,
           sessionId: sessionId || null,
-          url: `/uploads/${filename}`,
+          url: stored.url,
           category,
           caption: caption || null,
           consentForMarketing,

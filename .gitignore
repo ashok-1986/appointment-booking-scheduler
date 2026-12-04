@@ -116,3 +116,8 @@ $RECYCLE.BIN/
 # next-agents-md
 .next-docs/
 .superpowers/
+
+# Cloudflare
+.open-next/
+.wrangler/
+.dev.vars

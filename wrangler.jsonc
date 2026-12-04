@@ -1,0 +1,47 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// Custom entry: wraps the OpenNext worker and adds the scheduled (cron) handler
+	"main": "cloudflare-worker.ts",
+	"name": "meetprerna-booking",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"services": [
+		{
+			// Self-reference: lets the cron handler call this same worker's routes
+			// (service name must match "name" above)
+			"binding": "WORKER_SELF_REFERENCE",
+			"service": "meetprerna-booking"
+		}
+	],
+	// Private bucket for client photos (gallery + enquiry uploads). Not public.
+	"r2_buckets": [
+		{
+			"binding": "UPLOADS",
+			"bucket_name": "meetprerna-booking-uploads"
+		}
+	],
+	// Non-secret settings. Secrets are set by hand in the Cloudflare dashboard:
+	// Settings > Variables and Secrets (never in this file).
+	"vars": {
+		"NEXT_PUBLIC_APP_URL": "https://book.meetprerna.com",
+		"BETTER_AUTH_URL": "https://book.meetprerna.com",
+		"EMAIL_FROM": "MeetPrerna <onboarding@resend.dev>",
+		"GOOGLE_CALENDAR_ID": "primary"
+	},
+	// Crons are OFF until cutover so reminders are not sent from an unapproved preview.
+	// At cutover, set to:
+	//   "crons": ["0 */2 * * *", "0 */6 * * *", "30 4 * * *"]
+	// (must match CRON_ROUTES in cloudflare-worker.ts)
+	"triggers": {
+		"crons": []
+	},
+	"observability": {
+		"enabled": true
+	}
+	// Hyperdrive is added once the config exists in the dashboard:
+	// "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "<HYPERDRIVE_CONFIG_ID>" }]
+}
