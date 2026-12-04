@@ -50,7 +50,10 @@
 	"hyperdrive": [
 		{
 			"binding": "HYPERDRIVE",
-			"id": "c4bc99c3284e44ad8c8cb4f4056a8f14"
+			"id": "c4bc99c3284e44ad8c8cb4f4056a8f14",
+			// Placeholder only (not a real database). Wrangler needs some value here
+			// during build/deploy. The live Worker always uses the real Hyperdrive config above.
+			"localConnectionString": "postgres://user:password@localhost:5432/postgres"
 		}
 	]
 }
